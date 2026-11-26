@@ -3,12 +3,23 @@ use std::net::Ipv6Addr;
 use crate::interface::ipv6_addr_flags::Ipv6AddrFlags;
 
 // <netinet6/in6_var.h> — not yet in `libc`.
+#[cfg(target_os = "macos")]
 const SIOCGIFAFLAG_IN6: libc::c_ulong = 0xC1206949;
+#[cfg(target_os = "macos")]
 const IN6_IFF_TENTATIVE: u32 = 0x02;
+#[cfg(target_os = "macos")]
 const IN6_IFF_DUPLICATED: u32 = 0x04;
+#[cfg(target_os = "macos")]
 const IN6_IFF_DEPRECATED: u32 = 0x10;
+#[cfg(target_os = "macos")]
 const IN6_IFF_TEMPORARY: u32 = 0x80;
 
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn get_ipv6_addr_flags(_ifname: &str, _addr: &Ipv6Addr) -> Ipv6AddrFlags {
+    Ipv6AddrFlags::default()
+}
+
+#[cfg(target_os = "macos")]
 pub(crate) fn get_ipv6_addr_flags(ifname: &str, addr: &Ipv6Addr) -> Ipv6AddrFlags {
     unsafe {
         let fd = libc::socket(libc::AF_INET6, libc::SOCK_DGRAM, 0);
